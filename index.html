@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, viewport-fit=cover" />
+  <title>Royal Atlantis Icon Hotel | Kiosk</title>
+
+  <style>
+    :root{
+      --bg0:#05070E;
+      --bg1:#070A14;
+      --panel: rgba(255,255,255,.07);
+      --stroke: rgba(255,255,255,.12);
+
+      --text: #F4F1E6;
+      --muted: rgba(244,241,230,.78);
+
+      --gold: #D6B15E;
+      --gold2:#F3D68A;
+
+      /* Videoyu her taraftan içeri almak için pay */
+      --videoInset: 24px;
+    }
+
+    *{ box-sizing:border-box; }
+    html, body{
+      height:100%;
+      margin:0;
+      overflow:hidden;
+      background:
+        radial-gradient(900px 700px at 30% 10%, rgba(214,177,94,.14), transparent 60%),
+        radial-gradient(1000px 800px at 70% 20%, rgba(122,167,255,.10), transparent 62%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+      color:var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+    }
+
+    .app{
+      height:100%;
+      display:flex;
+      flex-direction:column;
+      padding:0;
+      gap:14px;
+    }
+
+    /* ÜST: Saat + Hava */
+    .topbar{
+      flex:0 0 auto;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+      align-items:stretch;
+      padding:18px 18px 0 18px;
+    }
+
+    .card{
+      background: var(--panel);
+      border: 1px solid var(--stroke);
+      border-radius: 18px;
+      padding: 16px 18px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 16px 40px rgba(0,0,0,.40);
+      min-height: 120px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background: radial-gradient(900px 220px at 0% 0%, rgba(214,177,94,.18), transparent 55%);
+      pointer-events:none;
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 10px;
+      border-radius:999px;
+      background: rgba(214,177,94,.12);
+      border: 1px solid rgba(214,177,94,.25);
+      color: var(--text);
+      font-size:12.5px;
+      font-weight:700;
+      position:relative;
+      z-index:1;
+    }
+
+    .clock{
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:6px;
+      height:100%;
+      position:relative;
+      z-index:1;
+    }
+    .time{
+      font-size:52px;
+      font-weight:900;
+      letter-spacing:1px;
+      line-height:1.02;
+    }
+    .date{
+      font-size:15px;
+      color: var(--muted);
+      font-weight:700;
+    }
+
+    .weather{
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:8px;
+      height:100%;
+      position:relative;
+      z-index:1;
+    }
+    .row{
+      display:flex;
+      gap:10px;
+      align-items:baseline;
+      flex-wrap:wrap;
+    }
+    .temp{
+      font-size:40px;
+      font-weight:950;
+    }
+    .desc{
+      font-size:15px;
+      color: var(--muted);
+      font-weight:800;
+    }
+    .meta{
+      font-size:13px;
+      color: var(--muted);
+      font-weight:650;
+    }
+
+    /* ALT: Video alanı */
+    .videoWrap{
+      flex:1 1 auto;
+      min-height:0;
+      border-radius:0;
+      overflow:hidden;
+      position:relative;
+      background:#000;
+      border: 0;
+      box-shadow: 0 22px 70px rgba(0,0,0,.55);
+      padding: var(--videoInset); /* her tarafta siyah boşluk */
+    }
+    #kioskVideo{
+      position:absolute;
+      inset: var(--videoInset);
+      width: calc(100% - (var(--videoInset) * 2));
+      height: calc(100% - (var(--videoInset) * 2));
+      object-fit:cover; /* önceki gibi */
+      object-position: center bottom; /* altı tercih et */
+      display:block;
+      background:#000;
+    }
+
+    .soundBtn{
+      position:absolute;
+      left:50%;
+      top:50%;
+      transform: translate(-50%, -50%);
+      padding:14px 18px;
+      border-radius:999px;
+      border:1px solid rgba(214,177,94,.32);
+      background: rgba(5,7,14,.68);
+      color: var(--text);
+      font-weight:900;
+      letter-spacing:.02em;
+      cursor:pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 18px 45px rgba(0,0,0,.55);
+    }
+    .soundBtn[hidden]{ display:none; }
+
+    @media (max-width: 520px){
+      .topbar{ grid-template-columns:1fr; }
+      .time{ font-size:46px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="card clock">
+        <div class="time" id="time">--:--</div>
+        <div class="date" id="date">--</div>
+      </div>
+
+      <div class="card weather">
+        <div class="row">
+          <div class="temp" id="temp">--°C</div>
+          <div class="desc" id="wdesc">Hava bilgisi alınıyor…</div>
+        </div>
+        <div class="row">
+          <span class="pill" id="loc">Antalya · Gündoğdu</span>
+          <span class="pill" id="wind">Rüzgar: --</span>
+        </div>
+        <div class="meta" id="updated">Güncelleme: --</div>
+      </div>
+    </div>
+
+    <div class="videoWrap">
+      <!-- Videonu buraya ekle:
+           Örn: src="media/video.mp4" veya bir URL
+      -->
+      <video
+        id="kioskVideo"
+        src="video.mp4"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="auto"
+      ></video>
+
+      <button class="soundBtn" id="soundBtn" type="button">Sesi Aç</button>
+    </div>
+  </div>
+
+  <script>
+    // -------- Saat / Tarih --------
+    const elTime = document.getElementById("time");
+    const elDate = document.getElementById("date");
+
+    function tickClock(){
+      const now = new Date();
+      elTime.textContent = now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+      elDate.textContent = now.toLocaleDateString("tr-TR", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+    }
+    tickClock();
+    setInterval(tickClock, 1000);
+
+    // -------- Hava Durumu (SABİT: Antalya / Gündoğdu - Manavgat) --------
+    const LAT = 36.85328;
+    const LON = 31.276043;
+
+    const elTemp = document.getElementById("temp");
+    const elDesc = document.getElementById("wdesc");
+    const elWind = document.getElementById("wind");
+    const elUpd  = document.getElementById("updated");
+
+    function wmoToText(code){
+      const map = {
+        0:"Açık", 1:"Az bulutlu", 2:"Parçalı bulutlu", 3:"Bulutlu",
+        45:"Sisli", 48:"Kırağılı sis",
+        51:"Hafif çisenti", 53:"Çisenti", 55:"Yoğun çisenti",
+        61:"Hafif yağmur", 63:"Yağmur", 65:"Kuvvetli yağmur",
+        71:"Hafif kar", 73:"Kar", 75:"Yoğun kar",
+        80:"Hafif sağanak", 81:"Sağanak", 82:"Kuvvetli sağanak",
+        95:"Gök gürültülü", 96:"Dolu ihtimali", 99:"Dolu"
+      };
+      return map[code] ?? ("Durum kodu: " + code);
+    }
+
+    async function fetchWeather(){
+      const url =
+        "https://api.open-meteo.com/v1/forecast" +
+        `?latitude=${encodeURIComponent(LAT)}` +
+        `&longitude=${encodeURIComponent(LON)}` +
+        "&current=temperature_2m,weather_code,wind_speed_10m" +
+        "&timezone=Europe%2FIstanbul";
+
+      const res = await fetch(url, { cache: "no-store" });
+      if(!res.ok) throw new Error("Hava servisi hata: " + res.status);
+      const data = await res.json();
+      const cur = data.current;
+
+      const t = Math.round(cur.temperature_2m);
+      const w = cur.weather_code;
+      const ws = Math.round(cur.wind_speed_10m);
+
+      elTemp.textContent = `${t}°C`;
+      elDesc.textContent = wmoToText(w);
+      elWind.textContent = `Rüzgar: ${ws} km/sa`;
+      elUpd.textContent  = "Güncelleme: " + new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    async function initWeather(){
+      try{
+        await fetchWeather();
+      }catch(e){
+        elDesc.textContent = "Hava bilgisi alınamadı (internet/servis)";
+        elUpd.textContent = "Güncelleme: --";
+      }
+    }
+
+    initWeather();
+    setInterval(initWeather, 10 * 60 * 1000);
+
+    // -------- Video autoplay sağlamlaştırma --------
+    const v = document.getElementById("kioskVideo");
+    async function ensurePlay(){ try { await v.play(); } catch(e){} }
+    document.addEventListener("click", ensurePlay, { once:true });
+    document.addEventListener("touchstart", ensurePlay, { once:true });
+    ensurePlay();
+
+    // -------- Ses kontrolü (boyuta dokunmadan) --------
+    const soundBtn = document.getElementById("soundBtn");
+
+    async function enableSound(){
+      // Ses açma işlemi mutlaka kullanıcı etkileşimiyle çalışır
+      v.muted = false;
+      v.removeAttribute("muted");
+      v.volume = 1.0;
+      soundBtn.hidden = true;
+      await ensurePlay();
+    }
+
+    soundBtn.addEventListener("click", enableSound);
+    // Butona basmak yerine videoya dokununca da sesi aç
+    v.addEventListener("click", enableSound);
+    v.addEventListener("touchstart", enableSound, { passive: true });
+  </script>
+</body>
+</html>
